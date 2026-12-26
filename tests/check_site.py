@@ -12,7 +12,8 @@ for f in root.rglob('*.html'):
  assert canonical.endswith('/'),f'{f}: canonical must be a final directory URL'
  assert s.find('meta',property='og:url')['content']==canonical
  for name,attrs in [('og:image',{'property':'og:image'}),('twitter:image',{'name':'twitter:image'})]:assert s.find('meta',attrs=attrs)['content'].startswith('https://winchlawfirm.com/assets/')
- assert '504-377-2620' in s.get_text() and '504-500-1899' in s.get_text()
+ footer=s.find('footer').get_text();assert '504-377-2620' in footer and '504-500-1899' not in footer,f'{f}: footer carries the general line only'
+ if f.parent.name in ['west-fork-creek','sarepta-mount-olive']:assert '504-500-1899' in s.find('main').get_text(),f'{f}: campaign page must keep its line'
  for e in s.find_all(['a','img','script','link']):
   u=e.get('href') or e.get('src') or ''
   assert not u.startswith('http:'),f'{f}: insecure link {u}'

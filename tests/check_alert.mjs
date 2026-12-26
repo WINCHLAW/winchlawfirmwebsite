@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { buildAlert, sendAlert } from '../netlify/functions/form-alert.mjs';
+const a = buildAlert({ name: 'Pat <b>Test</b>\r\nBcc: x', email: 'pat@example.com', topic: 'Other', message: 'Line 1\n<script>x</script>', document: { url: 'https://example.com/a.pdf' } });
+assert.equal(a.replyTo, 'pat@example.com');
+assert(!/[\r\n]/.test(a.subject));
+assert(!a.body.includes('<script>') && !a.body.includes('<b>'));
+assert(a.body.includes('https://example.com/a.pdf') && a.body.includes('Line 1<br>'));
+assert.equal(buildAlert({ email: 'a@b.co;c@d.co' }).replyTo, '');
+assert(buildAlert({ document: 'javascript:alert(1)' }).body.includes('none attached'));
+assert(buildAlert({ document: '{"url":"https://example.com/b.pdf"}' }).body.includes('https://example.com/b.pdf'));
+let n = 0;
+assert.equal(await sendAlert({}, 'u', { wait: 0, fetchFn: async () => ({ ok: ++n === 2, status: 502 }) }), 2);
+await assert.rejects(sendAlert({}, 'u', { wait: 0, fetchFn: async () => ({ ok: false, status: 500 }) }), /500/);
+await assert.rejects(sendAlert({}, ''), /not set/);
+console.log('Form alert checks passed');
